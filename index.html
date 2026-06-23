@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jelajah Alam Nusantara - Game IPA</title>
+<style>
+  :root{
+    --hijau-tua:#2d6a4f;
+    --hijau:#52b788;
+    --hijau-muda:#d8f3dc;
+    --biru-laut:#1d7a9c;
+    --biru-muda:#caf0f8;
+    --cokelat:#a9744f;
+    --cokelat-muda:#f4e3d3;
+    --kuning:#ffb703;
+    --kuning-muda:#fff3cd;
+    --merah:#e63946;
+    --teks:#2b2b2b;
+    --putih:#fffdf8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Comic Sans MS','Trebuchet MS',sans-serif;
+    background: linear-gradient(180deg,#bde0fe 0%, #caf0f8 35%, #d8f3dc 100%);
+    color:var(--teks);
+    min-height:100vh;
+  }
+  .app{
+    max-width:900px;
+    margin:0 auto;
+    padding:20px 16px 60px;
+  }
+  /* ---------- HEADER ---------- */
+  .header{
+    text-align:center;
+    padding:10px 0 18px;
+  }
+  .header h1{
+    font-size:clamp(24px,5vw,38px);
+    color:var(--hijau-tua);
+    margin:0 0 4px;
+    text-shadow:2px 2px 0 #fff;
+  }
+  .header p{
+    margin:0;
+    color:var(--biru-laut);
+    font-size:clamp(14px,3vw,18px);
+    font-weight:bold;
+  }
+  /* ---------- KARTU UMUM ---------- */
+  .kartu{
+    background:var(--putih);
+    border:4px solid var(--hijau);
+    border-radius:24px;
+    padding:24px;
+    box-shadow:0 6px 0 #95d5b2;
+    margin-bottom:20px;
+  }
+  /* ---------- LAYAR PILIH LEVEL ---------- */
+  .level-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+    margin-top:16px;
+  }
+  .level-card{
+    cursor:pointer;
+    border:none;
+    border-radius:20px;
+    padding:20px;
+    text-align:center;
+    font-family:inherit;
+    transition:transform .15s ease;
+    color:#fff;
+  }
+  .level-card:hover{transform:translateY(-4px) scale(1.02);}
+  .level-card:active{transform:scale(0.97);}
+  .level-card .emoji{font-size:48px;display:block;margin-bottom:8px;}
+  .level-card h3{margin:0 0 4px;font-size:20px;}
+  .level-card p{margin:0;font-size:13px;opacity:.95;}
+  .lv1{background:linear-gradient(160deg,#ffb703,#fb8500);}
+  .lv2{background:linear-gradient(160deg,#52b788,#2d6a4f);}
+  .lv3{background:linear-gradient(160deg,#1d7a9c,#023047);}
+  /* ---------- PETA POS ---------- */
+  .peta{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:8px;
+    margin:18px 0 26px;
+    flex-wrap:wrap;
+  }
+  .pos{
+    flex:1;
+    min-width:70px;
+    text-align:center;
+    position:relative;
+  }
+  .pos .bola{
+    width:56px;height:56px;
+    border-radius:50%;
+    background:var(--hijau-muda);
+    border:3px solid var(--hijau);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;
+    margin:0 auto 6px;
+    transition:all .2s ease;
+  }
+  .pos.aktif .bola{
+    background:var(--kuning);
+    border-color:var(--kuning);
+    box-shadow:0 0 0 5px var(--kuning-muda);
+    animation:denyut 1.2s infinite;
+  }
+  .pos.selesai .bola{
+    background:var(--hijau-tua);
+    border-color:var(--hijau-tua);
+  }
+  @keyframes denyut{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.1);}
+  }
+  .pos span.label{font-size:11px;font-weight:bold;color:var(--hijau-tua);}
+  .garis{
+    position:absolute;
+    top:28px;left:-50%;
+    width:100%;height:4px;
+    background:var(--hijau-muda);
+    z-index:-1;
+  }
+  .pos:first-child .garis{display:none;}
+  /* ---------- SOAL ---------- */
+  .progress-bar-luar{
+    background:var(--hijau-muda);
+    border-radius:20px;
+    height:14px;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .progress-bar-dalam{
+    background:var(--hijau);
+    height:100%;
+    border-radius:20px;
+    transition:width .3s ease;
+  }
+  .skor-baris{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    font-weight:bold;
+    color:var(--hijau-tua);
+    font-size:14px;
+  }
+  .ilustrasi-soal{
+    font-size:64px;
+    text-align:center;
+    margin-bottom:10px;
+  }
+  .teks-soal{
+    font-size:clamp(17px,4vw,21px);
+    font-weight:bold;
+    text-align:center;
+    margin-bottom:20px;
+    line-height:1.5;
+    color:var(--teks);
+  }
+  .pilihan-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media (max-width:480px){
+    .pilihan-grid{grid-template-columns:1fr;}
+  }
+  .btn-pilihan{
+    font-family:inherit;
+    font-size:15px;
+    font-weight:bold;
+    padding:16px 12px;
+    border-radius:16px;
+    border:3px solid var(--biru-laut);
+    background:var(--biru-muda);
+    color:var(--biru-laut);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .btn-pilihan:hover{background:var(--biru-laut);color:#fff;}
+  .btn-pilihan:disabled{cursor:default;}
+  .btn-pilihan.benar{
+    background:var(--hijau);
+    border-color:var(--hijau-tua);
+    color:#fff;
+  }
+  .btn-pilihan.salah{
+    background:var(--merah);
+    border-color:#9d0208;
+    color:#fff;
+  }
+  /* ---------- UMPAN BALIK ---------- */
+  .umpan-balik{
+    text-align:center;
+    margin-top:18px;
+    padding:14px;
+    border-radius:16px;
+    font-weight:bold;
+    font-size:15px;
+    display:none;
+  }
+  .umpan-balik.tampil{display:block;}
+  .umpan-balik.benar-bg{background:var(--hijau-muda);color:var(--hijau-tua);}
+  .umpan-balik.salah-bg{background:#ffe5e5;color:#9d0208;}
+  .btn-lanjut{
+    display:block;
+    margin:16px auto 0;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:bold;
+    padding:12px 32px;
+    border-radius:30px;
+    border:none;
+    background:var(--kuning);
+    color:#5c3a00;
+    cursor:pointer;
+    box-shadow:0 4px 0 #d99100;
+  }
+  .btn-lanjut:active{transform:translateY(2px);box-shadow:0 2px 0 #d99100;}
+  /* ---------- LAYAR SELESAI ---------- */
+  .layar-selesai{text-align:center;}
+  .layar-selesai .trofi{font-size:80px;margin-bottom:8px;}
+  .layar-selesai h2{color:var(--hijau-tua);font-size:26px;margin:0 0 6px;}
+  .bintang-besar{font-size:40px;margin:10px 0;}
+  .lencana-grid{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+    margin:18px 0;
+  }
+  .lencana{
+    background:var(--kuning-muda);
+    border:2px solid var(--kuning);
+    border-radius:14px;
+    padding:10px 14px;
+    font-size:13px;
+    font-weight:bold;
+    color:#8a5a00;
+  }
+  .lencana .em{font-size:24px;display:block;}
+  .baris-tombol{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .btn-sekunder{
+    font-family:inherit;
+    font-weight:bold;
+    padding:12px 24px;
+    border-radius:30px;
+    border:3px solid var(--biru-laut);
+    background:#fff;
+    color:var(--biru-laut);
+    cursor:pointer;
+  }
+  .hidden{display:none !important;}
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+</style>
+</head>
+<body>
+<h2 class="sr-only">Game edukasi IPA bertema petualangan alam Indonesia untuk siswa SD, dengan tiga tingkat kesulitan dan empat pos pembelajaran: hutan, laut, gunung, dan kebun.</h2>
+
+<div class="app">
+  <div class="header">
+    <h1>🌏 Jelajah Alam Nusantara</h1>
+    <p>Petualangan Sains untuk Penjelajah Cilik</p>
+  </div>
+
+  <!-- ===== LAYAR 1: PILIH LEVEL ===== -->
+  <div id="layar-level" class="kartu">
+    <p style="text-align:center;font-size:16px;margin-top:0;">Pilih level petualanganmu, ya!</p>
+    <div class="level-grid">
+      <button class="level-card lv1" data-level="1">
+        <span class="emoji">🐣</span>
+        <h3>Penjelajah Cilik</h3>
+        <p>Kelas 1-2 SD</p>
+      </button>
+      <button class="level-card lv2" data-level="2">
+        <span class="emoji">🦊</span>
+        <h3>Penjelajah Tangguh</h3>
+        <p>Kelas 3-4 SD</p>
+      </button>
+      <button class="level-card lv3" data-level="3">
+        <span class="emoji">🦅</span>
+        <h3>Penjelajah Ahli</h3>
+        <p>Kelas 5-6 SD</p>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== LAYAR 2: PETA + SOAL ===== -->
+  <div id="layar-main" class="hidden">
+    <div class="kartu">
+      <div class="peta" id="peta-pos"></div>
+
+      <div class="skor-baris">
+        <span id="info-pos">Pos 1: Hutan 🌳</span>
+        <span id="info-skor">⭐ 0 / 0</span>
+      </div>
+      <div class="progress-bar-luar">
+        <div class="progress-bar-dalam" id="progress-dalam" style="width:0%"></div>
+      </div>
+
+      <div class="ilustrasi-soal" id="ilustrasi-soal">🌳</div>
+      <div class="teks-soal" id="teks-soal">Soal akan muncul di sini</div>
+      <div class="pilihan-grid" id="pilihan-grid"></div>
+
+      <div class="umpan-balik" id="umpan-balik"></div>
+      <button class="btn-lanjut hidden" id="btn-lanjut">Lanjut ➜</button>
+    </div>
+  </div>
+
+  <!-- ===== LAYAR 3: SELESAI ===== -->
+  <div id="layar-selesai" class="kartu layar-selesai hidden">
+    <div class="trofi">🏆</div>
+    <h2 id="judul-selesai">Hore, kamu berhasil!</h2>
+    <p id="sub-selesai">Kamu sudah menjelajahi semua pos alam Nusantara.</p>
+    <div class="bintang-besar" id="bintang-akhir"></div>
+    <div class="lencana-grid" id="lencana-grid"></div>
+    <div class="baris-tombol">
+      <button class="btn-lanjut" id="btn-main-lagi">Main Lagi 🔁</button>
+      <button class="btn-sekunder" id="btn-ganti-level">Ganti Level</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   BANK SOAL — dikelompokkan per pos (tema) dan level
+   ========================================================= */
+const BANK_SOAL = {
+  hutan: {
+    nama:"Hutan", emoji:"🌳",
+    1:[ // kelas 1-2
+      {ilus:"🐛➡️🦋", soal:"Ulat yang sudah besar akan berubah menjadi apa?", pilihan:["Kupu-kupu","Burung","Ikan","Katak"], jawaban:0},
+      {ilus:"🌱", soal:"Tumbuhan butuh apa supaya bisa tumbuh subur?", pilihan:["Air dan sinar matahari","Hanya gelap","Hanya angin","Tidak butuh apa-apa"], jawaban:0},
+      {ilus:"🦉", soal:"Hewan apa yang biasa keluar mencari makan di malam hari?", pilihan:["Burung hantu","Ayam","Itik","Merpati"], jawaban:0},
+      {ilus:"🍂", soal:"Daun yang sudah tua biasanya berwarna apa sebelum gugur?", pilihan:["Cokelat/kuning","Biru","Ungu","Hitam"], jawaban:0},
+    ],
+    2:[ // kelas 3-4
+      {ilus:"🐸", soal:"Urutan daur hidup katak yang benar adalah...", pilihan:["Telur - berudu - katak muda - katak dewasa","Telur - katak - berudu","Berudu - telur - katak","Katak - telur - berudu - katak"], jawaban:0},
+      {ilus:"🌳🪓", soal:"Apa dampak buruk jika hutan ditebang secara liar?", pilihan:["Banjir dan tanah longsor","Udara makin sejuk","Hewan makin banyak","Tidak ada dampak"], jawaban:0},
+      {ilus:"🐝🌸", soal:"Lebah membantu tumbuhan berbunga dengan cara...", pilihan:["Penyerbukan","Memakan akar","Merusak daun","Menggali tanah"], jawaban:0},
+      {ilus:"🍄", soal:"Jamur termasuk dalam kelompok makhluk hidup...", pilihan:["Bukan tumbuhan dan bukan hewan","Tumbuhan","Hewan","Benda mati"], jawaban:0},
+    ],
+    3:[ // kelas 5-6
+      {ilus:"🌳🔥", soal:"Proses tumbuhan membuat makanan sendiri menggunakan cahaya matahari disebut...", pilihan:["Fotosintesis","Respirasi","Transpirasi","Fermentasi"], jawaban:0},
+      {ilus:"🦌🐯", soal:"Dalam rantai makanan hutan, harimau berperan sebagai...", pilihan:["Konsumen puncak","Produsen","Pengurai","Konsumen tingkat 1"], jawaban:0},
+      {ilus:"🌿", soal:"Jika populasi rusa di hutan menurun drastis, predatornya akan...", pilihan:["Kesulitan mencari makan","Bertambah banyak makanan","Tidak terpengaruh sama sekali","Berubah jadi herbivora"], jawaban:0},
+      {ilus:"🍃", soal:"Tumbuhan yang hidup menumpang pada batang pohon lain tanpa merugikan disebut...", pilihan:["Epifit","Parasit","Saprofit","Simbiosis mutualisme"], jawaban:0},
+    ],
+  },
+  laut: {
+    nama:"Laut", emoji:"🌊",
+    1:[
+      {ilus:"🐟", soal:"Ikan bernapas menggunakan apa?", pilihan:["Insang","Paru-paru","Hidung","Kulit"], jawaban:0},
+      {ilus:"🐢", soal:"Hewan laut ini punya tempurung keras yaitu...", pilihan:["Kura-kura","Ikan paus","Lumba-lumba","Hiu"], jawaban:0},
+      {ilus:"💧", soal:"Air laut rasanya...", pilihan:["Asin","Manis","Pahit","Tawar"], jawaban:0},
+      {ilus:"🐚", soal:"Kerang melindungi tubuhnya yang lunak dengan...", pilihan:["Cangkang keras","Sayap","Bulu","Sirip"], jawaban:0},
+    ],
+    2:[
+      {ilus:"🐬", soal:"Lumba-lumba termasuk hewan mamalia laut karena...", pilihan:["Menyusui dan bernapas dengan paru-paru","Bernapas dengan insang","Bertelur di air","Hidup di darat"], jawaban:0},
+      {ilus:"🌊🗑️", soal:"Sampah plastik di laut paling membahayakan karena...", pilihan:["Termakan hewan laut dan sulit terurai","Membuat air jadi manis","Membantu terumbu karang tumbuh","Tidak berpengaruh"], jawaban:0},
+      {ilus:"🪸", soal:"Terumbu karang adalah tempat tinggal penting bagi...", pilihan:["Banyak jenis ikan kecil","Hanya burung","Hanya manusia","Tidak ada yang tinggal di sana"], jawaban:0},
+      {ilus:"🦀", soal:"Kepiting berjalan dengan cara yang khas, yaitu...", pilihan:["Menyamping","Lurus ke depan","Melompat","Berenang saja"], jawaban:0},
+    ],
+    3:[
+      {ilus:"🌊🌡️", soal:"Pemanasan air laut dapat menyebabkan terumbu karang mengalami...", pilihan:["Pemutihan karang (coral bleaching)","Tumbuh lebih cepat","Berubah warna jadi hijau","Tidak terpengaruh"], jawaban:0},
+      {ilus:"🐠🦈", soal:"Hubungan antara ikan kecil pembersih dan hiu, di mana keduanya sama-sama diuntungkan, disebut...", pilihan:["Simbiosis mutualisme","Simbiosis parasitisme","Simbiosis komensalisme","Kompetisi"], jawaban:0},
+      {ilus:"🧂", soal:"Proses penguapan air laut oleh panas matahari disebut...", pilihan:["Evaporasi","Kondensasi","Presipitasi","Sublimasi"], jawaban:0},
+      {ilus:"🐙", soal:"Gurita dapat berubah warna kulit untuk tujuan...", pilihan:["Menyamarkan diri dari pemangsa","Mencari pasangan saja","Bernapas lebih baik","Berenang lebih cepat"], jawaban:0},
+    ],
+  },
+  gunung: {
+    nama:"Gunung", emoji:"⛰️",
+    1:[
+      {ilus:"❄️", soal:"Puncak gunung yang sangat tinggi biasanya terasa...", pilihan:["Dingin","Panas","Lembap saja","Sama seperti pantai"], jawaban:0},
+      {ilus:"🪨", soal:"Benda keras dan berasal dari alam yang ada di gunung disebut...", pilihan:["Batu","Kapas","Plastik","Kertas"], jawaban:0},
+      {ilus:"🐐", soal:"Hewan ini pandai memanjat tebing gunung yang curam...", pilihan:["Kambing gunung","Ikan","Bebek","Cacing"], jawaban:0},
+      {ilus:"🌋", soal:"Gunung yang bisa mengeluarkan lahar panas disebut gunung...", pilihan:["Berapi","Es","Pasir","Kapur"], jawaban:0},
+    ],
+    2:[
+      {ilus:"🌋💨", soal:"Asap dan abu yang keluar saat gunung berapi meletus berasal dari...", pilihan:["Dalam perut bumi","Awan di langit","Lautan","Angin"], jawaban:0},
+      {ilus:"⛏️", soal:"Batuan di gunung lama-lama bisa hancur menjadi tanah melalui proses...", pilihan:["Pelapukan","Pembekuan","Penguapan","Pencairan"], jawaban:0},
+      {ilus:"🌡️", soal:"Semakin tinggi suatu tempat dari permukaan laut, suhunya cenderung...", pilihan:["Semakin dingin","Semakin panas","Tetap sama","Berubah jadi asin"], jawaban:0},
+      {ilus:"🦅", soal:"Burung elang di pegunungan biasanya berburu dengan cara...", pilihan:["Terbang tinggi lalu menukik ke mangsa","Berenang di sungai","Menggali tanah","Bersembunyi di air"], jawaban:0},
+    ],
+    3:[
+      {ilus:"🌋🪨", soal:"Batuan yang terbentuk dari pembekuan magma disebut batuan...", pilihan:["Beku","Sedimen","Metamorf","Endapan"], jawaban:0},
+      {ilus:"⛰️💧", soal:"Hujan yang turun di gunung dan meresap ke tanah akan menjadi sumber...", pilihan:["Air tanah dan mata air","Lahar panas","Gas vulkanik","Batu apung"], jawaban:0},
+      {ilus:"🌪️", soal:"Lapisan udara tipis di puncak gunung tinggi menyebabkan pendaki sering mengalami...", pilihan:["Sesak napas karena oksigen menipis","Kepanasan ekstrem","Tubuh jadi lebih kuat otomatis","Tidak ada efek apa pun"], jawaban:0},
+      {ilus:"🏔️", soal:"Proses perpindahan panas dari batuan gunung berapi ke udara sekitarnya disebut...", pilihan:["Konduksi dan radiasi panas","Fotosintesis","Respirasi","Fermentasi"], jawaban:0},
+    ],
+  },
+  kebun: {
+    nama:"Kebun", emoji:"🌻",
+    1:[
+      {ilus:"🌻", soal:"Bagian tumbuhan yang berwarna indah dan biasa disebut bunga adalah tempat...", pilihan:["Berkembang biak","Menyimpan air saja","Bernapas saja","Tidur tumbuhan"], jawaban:0},
+      {ilus:"🥕", soal:"Wortel adalah sayuran yang kita makan bagian...", pilihan:["Akarnya","Daunnya","Bunganya","Batangnya"], jawaban:0},
+      {ilus:"🐞", soal:"Kepik (kumbang kecil bertotol) biasa ditemukan di...", pilihan:["Daun tumbuhan","Dalam air laut","Salju gunung","Dalam batu"], jawaban:0},
+      {ilus:"💧🌱", soal:"Tanaman di kebun perlu disiram supaya tidak...", pilihan:["Layu dan kering","Tumbuh terlalu cepat","Berubah warna jadi biru","Berbunga lebih cepat"], jawaban:0},
+    ],
+    2:[
+      {ilus:"🐛🌿", soal:"Mengapa petani sering menjaga kebunnya dari hama ulat?", pilihan:["Ulat bisa memakan daun tanaman","Ulat membantu penyerbukan","Ulat menyuburkan tanah","Ulat tidak berpengaruh"], jawaban:0},
+      {ilus:"🍅", soal:"Tomat yang awalnya hijau lalu berubah merah menunjukkan proses...", pilihan:["Pematangan buah","Pembusukan","Pembekuan","Penguapan"], jawaban:0},
+      {ilus:"🪱", soal:"Cacing tanah bermanfaat bagi kebun karena membantu...", pilihan:["Menggemburkan dan menyuburkan tanah","Memakan akar tanaman","Membuat tanah jadi keras","Mengusir serangga lain"], jawaban:0},
+      {ilus:"🌼", soal:"Bagian bunga yang menarik kupu-kupu dan lebah datang adalah...", pilihan:["Warna dan madu/nektar","Akar yang panjang","Batang yang keras","Duri yang tajam"], jawaban:0},
+    ],
+    3:[
+      {ilus:"🌱🧪", soal:"Pupuk diberikan ke tanaman untuk menambah...", pilihan:["Zat hara/nutrisi tanah","Air saja","Udara saja","Sinar matahari"], jawaban:0},
+      {ilus:"🌾", soal:"Perkembangbiakan tumbuhan dengan menanam potongan batang disebut...", pilihan:["Stek","Cangkok","Okulasi","Penyerbukan"], jawaban:0},
+      {ilus:"🦗", soal:"Belalang dan ulat sama-sama mengalami proses perubahan bentuk tubuh yang disebut...", pilihan:["Metamorfosis","Fotosintesis","Respirasi","Adaptasi warna"], jawaban:0},
+      {ilus:"🌻☀️", soal:"Bunga matahari yang selalu menghadap ke arah matahari menunjukkan gerak tumbuhan yang disebut...", pilihan:["Heliotropisme","Fototropisme negatif","Geotropisme","Hidrotropisme"], jawaban:0},
+    ],
+  }
+};
+
+const POS_URUTAN = ["hutan","laut","gunung","kebun"];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let state = {
+  level: 1,
+  posIndex: 0,
+  soalIndex: 0,
+  skorBenar: 0,
+  totalSoal: 0,
+  sudahDijawab: false,
+  lencana: []
+};
+
+const LABEL_LEVEL = {1:"Penjelajah Cilik", 2:"Penjelajah Tangguh", 3:"Penjelajah Ahli"};
+
+/* =========================================================
+   ELEMEN DOM
+   ========================================================= */
+const layarLevel = document.getElementById('layar-level');
+const layarMain = document.getElementById('layar-main');
+const layarSelesai = document.getElementById('layar-selesai');
+const petaPos = document.getElementById('peta-pos');
+const infoPos = document.getElementById('info-pos');
+const infoSkor = document.getElementById('info-skor');
+const progressDalam = document.getElementById('progress-dalam');
+const ilustrasiSoal = document.getElementById('ilustrasi-soal');
+const teksSoal = document.getElementById('teks-soal');
+const pilihanGrid = document.getElementById('pilihan-grid');
+const umpanBalik = document.getElementById('umpan-balik');
+const btnLanjut = document.getElementById('btn-lanjut');
+const headerSub = document.querySelector('.header p');
+
+/* =========================================================
+   FUNGSI BANTUAN
+   ========================================================= */
+function acakArray(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function bangunPeta(){
+  petaPos.innerHTML = '';
+  POS_URUTAN.forEach((kunci, idx)=>{
+    const pos = BANK_SOAL[kunci];
+    const div = document.createElement('div');
+    div.className = 'pos';
+    if(idx < state.posIndex) div.classList.add('selesai');
+    if(idx === state.posIndex) div.classList.add('aktif');
+    div.innerHTML = `
+      <div class="garis"></div>
+      <div class="bola">${idx < state.posIndex ? '✅' : pos.emoji}</div>
+      <span class="label">${pos.nama}</span>
+    `;
+    petaPos.appendChild(div);
+  });
+}
+
+function mulaiLevel(level){
+  state.level = level;
+  state.posIndex = 0;
+  state.soalIndex = 0;
+  state.skorBenar = 0;
+  state.totalSoal = POS_URUTAN.length * BANK_SOAL[POS_URUTAN[0]][level].length;
+  state.lencana = [];
+  headerSub.textContent = `Petualangan Sains untuk ${LABEL_LEVEL[level]}`;
+  layarLevel.classList.add('hidden');
+  layarSelesai.classList.add('hidden');
+  layarMain.classList.remove('hidden');
+  tampilkanSoal();
+}
+
+function soalSaatIni(){
+  const kunciPos = POS_URUTAN[state.posIndex];
+  return BANK_SOAL[kunciPos][state.level][state.soalIndex];
+}
+
+function tampilkanSoal(){
+  state.sudahDijawab = false;
+  bangunPeta();
+
+  const kunciPos = POS_URUTAN[state.posIndex];
+  const dataPos = BANK_SOAL[kunciPos];
+  const soal = soalSaatIni();
+
+  infoPos.textContent = `Pos ${state.posIndex+1}: ${dataPos.nama} ${dataPos.emoji}`;
+  infoSkor.textContent = `⭐ ${state.skorBenar} / ${state.totalSoal}`;
+
+  const soalKeBerapa = state.posIndex * dataPos[state.level].length + state.soalIndex + 1;
+  progressDalam.style.width = `${(soalKeBerapa-1)/state.totalSoal*100}%`;
+
+  ilustrasiSoal.textContent = soal.ilus;
+  teksSoal.textContent = soal.soal;
+
+  pilihanGrid.innerHTML = '';
+  const opsiAcak = soal.pilihan.map((teks, i)=>({teks, benar: i===soal.jawaban}));
+  acakArray(opsiAcak).forEach(opsi=>{
+    const btn = document.createElement('button');
+    btn.className = 'btn-pilihan';
+    btn.textContent = opsi.teks;
+    btn.addEventListener('click', ()=>jawabSoal(btn, opsi.benar));
+    pilihanGrid.appendChild(btn);
+  });
+
+  umpanBalik.className = 'umpan-balik';
+  umpanBalik.textContent = '';
+  btnLanjut.classList.add('hidden');
+}
+
+const PUJIAN = ["Hebat sekali! 🎉","Kamu pintar! 🌟","Betul! Lanjutkan! 👏","Keren banget! 🚀","Mantap! 💚"];
+const SEMANGAT = ["Hampir benar, coba lagi nanti ya! 💪","Tidak apa-apa, ayo terus belajar! 📚","Yuk simak penjelasannya! 🔍"];
+
+function jawabSoal(tombolDiklik, benar){
+  if(state.sudahDijawab) return;
+  state.sudahDijawab = true;
+
+  const semuaTombol = pilihanGrid.querySelectorAll('.btn-pilihan');
+  semuaTombol.forEach(btn=>{
+    btn.disabled = true;
+    if(btn === tombolDiklik){
+      btn.classList.add(benar ? 'benar' : 'salah');
+    }
+  });
+
+  if(benar){
+    state.skorBenar++;
+    umpanBalik.classList.add('tampil','benar-bg');
+    umpanBalik.textContent = PUJIAN[Math.floor(Math.random()*PUJIAN.length)];
+  } else {
+    // tunjukkan jawaban benar juga
+    const soal = soalSaatIni();
+    semuaTombol.forEach(btn=>{
+      if(btn.textContent === soal.pilihan[soal.jawaban]){
+        btn.classList.add('benar');
+      }
+    });
+    umpanBalik.classList.add('tampil','salah-bg');
+    umpanBalik.textContent = SEMANGAT[Math.floor(Math.random()*SEMANGAT.length)];
+  }
+
+  infoSkor.textContent = `⭐ ${state.skorBenar} / ${state.totalSoal}`;
+  btnLanjut.classList.remove('hidden');
+}
+
+function lanjutSoal(){
+  const kunciPos = POS_URUTAN[state.posIndex];
+  const jumlahSoalPos = BANK_SOAL[kunciPos][state.level].length;
+
+  state.soalIndex++;
+  if(state.soalIndex >= jumlahSoalPos){
+    // pos selesai, beri lencana
+    state.lencana.push({nama: BANK_SOAL[kunciPos].nama, emoji: BANK_SOAL[kunciPos].emoji});
+    state.soalIndex = 0;
+    state.posIndex++;
+  }
+
+  if(state.posIndex >= POS_URUTAN.length){
+    tampilkanSelesai();
+  } else {
+    tampilkanSoal();
+  }
+}
+
+function tampilkanSelesai(){
+  layarMain.classList.add('hidden');
+  layarSelesai.classList.remove('hidden');
+
+  const persen = Math.round((state.skorBenar/state.totalSoal)*100);
+  let jumlahBintang = 1;
+  if(persen >= 60) jumlahBintang = 2;
+  if(persen >= 85) jumlahBintang = 3;
+
+  document.getElementById('judul-selesai').textContent =
+    persen >= 85 ? "Luar biasa, Penjelajah Sejati! 🏆" :
+    persen >= 60 ? "Kerja bagus, terus semangat! 🌟" :
+    "Selesai! Yuk coba lagi biar makin jago! 💪";
+
+  document.getElementById('sub-selesai').textContent =
+    `Kamu menjawab benar ${state.skorBenar} dari ${state.totalSoal} soal (${persen}%) sebagai ${LABEL_LEVEL[state.level]}.`;
+
+  document.getElementById('bintang-akhir').textContent = '⭐'.repeat(jumlahBintang) + '☆'.repeat(3-jumlahBintang);
+
+  const lencanaGrid = document.getElementById('lencana-grid');
+  lencanaGrid.innerHTML = '';
+  state.lencana.forEach(l=>{
+    const div = document.createElement('div');
+    div.className = 'lencana';
+    div.innerHTML = `<span class="em">${l.emoji}</span>Pos ${l.nama}`;
+    lencanaGrid.appendChild(div);
+  });
+}
+
+/* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
+document.querySelectorAll('.level-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    mulaiLevel(parseInt(card.dataset.level));
+  });
+});
+
+btnLanjut.addEventListener('click', lanjutSoal);
+
+document.getElementById('btn-main-lagi').addEventListener('click', ()=>{
+  mulaiLevel(state.level);
+});
+
+document.getElementById('btn-ganti-level').addEventListener('click', ()=>{
+  layarSelesai.classList.add('hidden');
+  layarLevel.classList.remove('hidden');
+  headerSub.textContent = 'Petualangan Sains untuk Penjelajah Cilik';
+});
+</script>
+</body>
+</html>
